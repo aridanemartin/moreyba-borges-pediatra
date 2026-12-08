@@ -754,18 +754,18 @@ html.menu-open {
   padding: 1.25rem 1.35rem 1.5rem;
 }
 
-.post-card h3 {
+.post-card :is(h2, h3) {
   margin: 0;
   font-size: 1.25rem;
 }
 
-.post-card h3 a {
+.post-card :is(h2, h3) a {
   color: var(--ink);
   text-decoration: none;
 }
 
 /* Toda la tarjeta es clicable. */
-.post-card h3 a::after {
+.post-card :is(h2, h3) a::after {
   content: '';
   position: absolute;
   inset: 0;
