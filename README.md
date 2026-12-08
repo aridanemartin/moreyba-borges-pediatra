@@ -69,8 +69,9 @@ contenido y quedaron en un solo artículo.
 - Vercel, proyecto `moreyba-borges-pediatra`, conectado a este repositorio: cada push a `main` despliega a
   producción y cada rama genera su vista previa.
 - `vercel.json` reescribe `/admin/*` al Studio y añade cabeceras de seguridad.
-- La web es estática: **publicar en Sanity no actualiza la web por sí solo**. Un webhook de Sanity llama al
-  *deploy hook* de Vercel en cada publicación (ver «Pendiente» si no está configurado).
+- La web es estática, así que cada cambio publicado en Sanity lanza una nueva compilación: el webhook de Sanity
+  «Vercel: reconstruir web» (`npx sanity hooks list`) llama al *deploy hook* `sanity-publish` de Vercel
+  (`npx vercel deploy-hooks list`). Los cambios se ven en la web en uno o dos minutos.
 - Orígenes CORS de Sanity (con credenciales): `http://localhost:4321` y `https://moreyba-borges-pediatra.vercel.app`.
   Al estrenar dominio propio, añádelo con `npx sanity cors add https://<dominio> --credentials`.
 
