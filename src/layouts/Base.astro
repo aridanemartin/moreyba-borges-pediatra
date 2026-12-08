@@ -1,0 +1,141 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/nunito';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import Pills from '../components/Pills.astro';
+import { developer, nav, site } from '../data/site';
+import { getContacto, getPerfil } from '../lib/content';
+import { whatsappUrl } from '../lib/format';
+
+type Props = {
+  title?: string;
+  description?: string;
+  /** Imagen para la vista previa al compartir el enlace (1200×630). */
+  image?: string;
+  type?: 'website' | 'article';
+  /** Datos estructurados (JSON-LD) propios de la página. */
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+};
+
+const { title, description = site.description, image, type = 'website', jsonLd } = Astro.props as Props;
+const [perfil, contacto] = await Promise.all([getPerfil(), getContacto()]);
+const fullTitle = title ? `${title} · ${site.name}, ${site.role.toLowerCase()}` : `${site.name} · ${perfil.profesion} en Las Palmas`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const indexable = import.meta.env.PUBLIC_INDEXABLE === 'true';
+const ogImage = image ?? new URL('/og-default.jpg', Astro.site).href;
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const current = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
+const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+const instagram = contacto.instagram ?? site.instagram;
+const year = new Date().getFullYear();
+const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
+    <meta name="theme-color" content="#fbf7f3" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={site.locale} />
+    <meta property="og:site_name" content={`${site.name} · ${site.role}`} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {ld.map((item) => <script type="application/ld+json" is:inline set:html={JSON.stringify(item)} />)}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <header class="site-header">
+      <div class="container header-row">
+        <a class="brand" href="/" aria-label={`${perfil.nombre}, ${perfil.profesion}. Ir al inicio`}>
+          <Pills />
+          <span class="brand-text">
+            <strong>{site.name}</strong>
+            <small>{site.role}</small>
+          </span>
+        </a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú" hidden>
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+        <nav class="main-nav" id="menu-principal" aria-label="Secciones">
+          <ul>
+            {nav.map((item, i) => (
+              <li style={`--i:${i}`}>
+                <a href={item.href} aria-current={current(item.href) ? 'page' : undefined}>{item.label}</a>
+              </li>
+            ))}
+          </ul>
+          <div class="menu-contact" style={`--i:${nav.length}`}>
+            {wa && (
+              <a class="btn btn--light" href={wa} target="_blank" rel="noopener noreferrer">
+                <Icon name="whatsapp" /> Pedir cita por WhatsApp
+              </a>
+            )}
+            <p>
+              o escríbeme en <a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a>
+            </p>
+          </div>
+        </nav>
+      </div>
+    </header>
+    <script>
+      import { bindMenu } from '../scripts/menu';
+
+      const header = document.querySelector<HTMLElement>('.site-header');
+      if (header) bindMenu(header);
+    </script>
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <strong>{perfil.nombre}</strong>
+            <p>{perfil.profesion}. {contacto.centro ? `Consulta en ${contacto.centro}.` : 'Las Palmas de Gran Canaria.'}</p>
+          </div>
+          <div>
+            <h2>Contacto</h2>
+            <ul>
+              {wa && <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {contacto.whatsapp}</a></li>}
+              {contacto.direccion && <li>{contacto.direccion}</li>}
+              <li><a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2>Información</h2>
+            <ul>
+              <li><a href="/aviso-legal">Aviso legal</a></li>
+              <li><a href="/privacidad">Privacidad</a></li>
+              <li><a href="/cookies">Cookies</a></li>
+              <li><a href="/admin">Panel de edición</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p class="disclaimer">
+            La información de esta web es divulgativa y no sustituye la valoración de tu pediatra. Si es una emergencia, llama al 112.
+          </p>
+          <p>
+            ©{year} {perfil.nombre} · Web de <a href={developer.url} target="_blank" rel="noopener noreferrer">{developer.name}</a>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

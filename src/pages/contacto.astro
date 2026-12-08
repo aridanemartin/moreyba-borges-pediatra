@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import Pills from '../components/Pills.astro';
+import { getContacto, splitLines } from '../lib/content';
+import { whatsappUrl } from '../lib/format';
+import { site } from '../data/site';
+
+const contacto = await getContacto();
+const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+const instagram = contacto.instagram ?? site.instagram;
+---
+<Base title="Contacto y consulta" description="Pide cita con la pediatra Moreyba Borges en Las Palmas de Gran Canaria por WhatsApp o escríbele por Instagram.">
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
+      <Pills />
+      <h1 class="underline">Hablemos</h1>
+      <p class="lead">Cuéntame qué te preocupa o qué te gustaría que explicara. Aquí no hay preguntas tontas.</p>
+    </div>
+  </header>
+  <section class="section section--tight">
+    <div class="container contact-grid">
+      <article class="contact-card contact-card--accent">
+        <h2>Consulta</h2>
+        <ul class="contact-list">
+          {contacto.centro && <li><strong>{contacto.centro}</strong></li>}
+          {contacto.direccion && <li>{contacto.direccion}</li>}
+          {splitLines(contacto.horario).map((l) => <li>{l}</li>)}
+        </ul>
+        <div class="btn-row">
+          {wa && <a class="btn" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> WhatsApp {contacto.whatsapp}</a>}
+          {contacto.reserva && <a class="btn btn--ghost" href={contacto.reserva} target="_blank" rel="noopener noreferrer"><Icon name="calendar" /> Reservar online</a>}
+          {contacto.mapa && <a class="btn btn--ghost" href={contacto.mapa} target="_blank" rel="noopener noreferrer"><Icon name="map" /> Cómo llegar</a>}
+        </div>
+      </article>
+      <article class="contact-card">
+        <h2>Instagram</h2>
+        <p>Allí comparto consejos cada semana. Escríbeme por mensaje directo con tus dudas o con los temas que te gustaría que tratara.</p>
+        <a class="btn btn--ghost" href={instagram} target="_blank" rel="noopener noreferrer"><Icon name="instagram" /> @moreybaborgespediatra</a>
+      </article>
+    </div>
+    <div class="container">
+      <aside class="note">
+        <p><strong>¿Es urgente?</strong> Si tu peque tiene dificultad para respirar, está muy decaído, tiene una convulsión o te preocupa mucho su estado, no esperes a una respuesta: llama al 112 o acude a urgencias.</p>
+      </aside>
+    </div>
+  </section>
+</Base>

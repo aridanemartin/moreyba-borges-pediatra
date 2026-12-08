@@ -1,0 +1,5 @@
+---
+// Muestra un dato legal o un aviso visible si aún falta en el panel.
+const { valor } = Astro.props as { valor?: string };
+---
+{valor ? <>{valor}</> : <span class="pending">[pendiente de completar en «Datos legales»]</span>}

@@ -1,0 +1,89 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import RichText from '../../components/RichText.astro';
+import { getContacto, getTalleres, imageUrl } from '../../lib/content';
+import { formatDate, formatWeekday, whatsappUrl } from '../../lib/format';
+import type { Taller } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const talleres = await getTalleres();
+  return talleres.map((taller) => ({ params: { slug: taller.slug }, props: { taller } }));
+}
+
+const { taller } = Astro.props as { taller: Taller };
+const contacto = await getContacto();
+const abierto = taller.estado === 'abierto';
+const reserva =
+  taller.enlaceReserva ??
+  whatsappUrl(contacto.whatsapp, `Hola, quiero reservar plaza en el ${taller.titulo.toLowerCase()} del ${formatWeekday(taller.fecha)}.`);
+const estado = { abierto: 'Plazas abiertas', completo: 'Completo', celebrado: 'Ya celebrado' }[taller.estado];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Event',
+  name: taller.titulo,
+  description: taller.resumen,
+  startDate: taller.fecha,
+  eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  eventStatus: 'https://schema.org/EventScheduled',
+  ...(taller.foto && { image: imageUrl(taller.foto, 1200) }),
+  location: {
+    '@type': 'Place',
+    name: taller.lugar ?? 'Las Palmas de Gran Canaria',
+    address: taller.direccion ?? 'Las Palmas de Gran Canaria',
+  },
+};
+---
+<Base title={taller.titulo} description={taller.resumen} image={taller.imagenCompartir} jsonLd={jsonLd}>
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { href: '/talleres', label: 'Talleres' }, { label: taller.titulo }]} />
+      <p><span class:list={['status', `status--${taller.estado}`]}>{estado}</span></p>
+      <h1 class="underline">{taller.titulo}</h1>
+      {taller.gancho && <p class="lead"><strong>{taller.gancho}</strong> {taller.resumen}</p>}
+      {!taller.gancho && <p class="lead">{taller.resumen}</p>}
+    </div>
+  </header>
+  <section class="section section--tight">
+    <div class="container article-layout workshop-layout">
+      <div>
+        {taller.foto && (
+          <figure class="article-cover"><img src={imageUrl(taller.foto, 1100)} alt={taller.foto.alt} /></figure>
+        )}
+        {taller.programa.length > 0 && (
+          <>
+            <h2 class="underline">Qué vas a aprender</h2>
+            <ol class="program">
+              {taller.programa.map((bloque) => (
+                <li>
+                  <h3>{bloque.titulo}</h3>
+                  {bloque.puntos.length > 0 && <ul>{bloque.puntos.map((p) => <li>{p}</li>)}</ul>}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
+        {taller.cuerpo.length > 0 && <div class="spaced"><RichText bloques={taller.cuerpo} /></div>}
+      </div>
+      <aside class="facts-card" aria-label="Datos del taller">
+        <p class="kicker">Datos prácticos</p>
+        <dl>
+          <div><dt>Fecha</dt><dd>{formatDate(taller.fecha)}</dd></div>
+          {taller.horario && <div><dt>Horario</dt><dd>{taller.horario}</dd></div>}
+          {taller.precio && <div><dt>Precio</dt><dd>{taller.precio}</dd></div>}
+          {taller.plazas && <div><dt>Plazas</dt><dd>{taller.plazas}</dd></div>}
+          {taller.lugar && <div><dt>Lugar</dt><dd>{taller.lugar}{taller.direccion && <><br />{taller.direccion}</>}</dd></div>}
+        </dl>
+        {taller.incluye.length > 0 && <ul class="ticks ticks--light">{taller.incluye.map((i) => <li>{i}</li>)}</ul>}
+        {abierto && reserva && (
+          <p class="facts-cta">
+            <a class="btn btn--light" href={reserva} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" /> Reservar plaza<span class="sr-only"> (se abre en otra pestaña)</span>
+            </a>
+          </p>
+        )}
+      </aside>
+    </div>
+  </section>
+</Base>

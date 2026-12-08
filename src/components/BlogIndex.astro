@@ -1,0 +1,50 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import Pills from './Pills.astro';
+import PostCard from './PostCard.astro';
+import { categorias } from '../data/site';
+import type { Articulo } from '../lib/types';
+
+// Listado del blog, completo o filtrado por un tema.
+const { articulos, activo, titulo, intro } = Astro.props as {
+  articulos: Articulo[];
+  todos: Articulo[];
+  activo?: string;
+  titulo: string;
+  intro: string;
+};
+const { todos } = Astro.props as { todos: Articulo[] };
+const temas = categorias.filter((c) => todos.some((a) => a.categoria === c.value));
+---
+<Base title={titulo} description={intro}>
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={activo ? [{ href: '/', label: 'Inicio' }, { href: '/blog', label: 'Blog' }, { label: titulo }] : [{ href: '/', label: 'Inicio' }, { label: 'Blog' }]} />
+      <Pills />
+      <h1 class="underline">{titulo}</h1>
+      <p class="lead">{intro}</p>
+    </div>
+  </header>
+  <section class="container">
+    <nav aria-label="Temas del blog">
+      <ul class="chip-nav">
+        <li><a class="chip" href="/blog" aria-current={!activo ? 'page' : undefined}>Todos</a></li>
+        {temas.map((t) => (
+          <li>
+            <a class="chip" href={`/blog/tema/${t.value}`} aria-current={activo === t.value ? 'page' : undefined}>{t.title}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+  <section class="section section--tight">
+    <div class="container">
+      {articulos.length > 0 ? (
+        <ul class="card-grid">{articulos.map((a) => <li><PostCard articulo={a} headingLevel="h2" /></li>)}</ul>
+      ) : (
+        <p>Todavía no hay artículos publicados en este tema.</p>
+      )}
+    </div>
+  </section>
+</Base>

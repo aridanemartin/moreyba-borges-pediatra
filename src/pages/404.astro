@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Pills from '../components/Pills.astro';
+---
+<Base title="Página no encontrada">
+  <section class="not-found container">
+    <Pills />
+    <h1 class="underline not-found-title">No encuentro esta página</h1>
+    <p class="lead">Puede que la dirección haya cambiado. Prueba desde el inicio o el blog.</p>
+    <div class="btn-row"><a class="btn" href="/">Ir al inicio</a><a class="btn btn--ghost" href="/blog">Ver el blog</a></div>
+  </section>
+</Base>

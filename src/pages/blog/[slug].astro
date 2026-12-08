@@ -1,0 +1,110 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import PostCard from '../../components/PostCard.astro';
+import RichText from '../../components/RichText.astro';
+import { getArticulos, getContacto, getPerfil, imageSrcset, imageUrl } from '../../lib/content';
+import { formatDate } from '../../lib/format';
+import { agruparCuerpo, minutosDeLectura } from '../../lib/portable';
+import { nombreCategoria, site } from '../../data/site';
+import type { Articulo } from '../../lib/types';
+
+export async function getStaticPaths() {
+  const articulos = await getArticulos();
+  return articulos.map((articulo) => ({ params: { slug: articulo.slug }, props: { articulo, articulos } }));
+}
+
+const { articulo, articulos } = Astro.props as { articulo: Articulo; articulos: Articulo[] };
+const [perfil, contacto] = await Promise.all([getPerfil(), getContacto()]);
+const indice = agruparCuerpo(articulo.cuerpo).flatMap((g) =>
+  g.tipo === 'texto' && g.etiqueta === 'h2' && g.id ? [{ id: g.id, html: g.html }] : [],
+);
+const relacionados = [
+  ...articulos.filter((a) => a.id !== articulo.id && a.categoria === articulo.categoria),
+  ...articulos.filter((a) => a.id !== articulo.id && a.categoria !== articulo.categoria),
+].slice(0, 3);
+const url = new URL(`/blog/${articulo.slug}`, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: articulo.titulo,
+  description: articulo.resumen,
+  datePublished: articulo.fecha,
+  inLanguage: 'es-ES',
+  mainEntityOfPage: url,
+  ...(articulo.portada && { image: imageUrl(articulo.portada, 1200) }),
+  author: {
+    '@type': 'Person',
+    name: `Dra. ${perfil.nombre}`,
+    jobTitle: perfil.profesion,
+    url: new URL('/sobre-mi', Astro.site).href,
+  },
+};
+---
+<Base title={articulo.titulo} description={articulo.resumen} image={articulo.imagenCompartir} type="article" jsonLd={jsonLd}>
+  <article>
+    <header class="article-head">
+      <div class="article-wrap article-intro">
+        <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { href: '/blog', label: 'Blog' }, { label: articulo.titulo }]} />
+        <p class="meta">
+          <a class="tag" href={`/blog/tema/${articulo.categoria}`}>{nombreCategoria(articulo.categoria)}</a>
+          <time datetime={articulo.fecha}>{formatDate(articulo.fecha)}</time>
+          <span>· {minutosDeLectura(articulo.cuerpo)} min de lectura</span>
+        </p>
+        <h1 class="byline">{articulo.titulo}</h1>
+        <p class="lead">{articulo.resumen}</p>
+        <p class="meta">Por <a href="/sobre-mi">Dra. {perfil.nombre}</a>{`, ${perfil.profesion.toLowerCase()}`}</p>
+      </div>
+    </header>
+    <div class="article-wrap">
+      {articulo.portada && (
+        <figure class="article-cover">
+          <img
+            src={imageUrl(articulo.portada, 1000)}
+            srcset={imageSrcset(articulo.portada, [500, 800, 1100])}
+            sizes="(max-width: 46rem) 100vw, 46rem"
+            alt={articulo.portada.alt}
+            fetchpriority="high"
+          />
+        </figure>
+      )}
+      <div class="article-layout">
+        <div>
+          <RichText bloques={articulo.cuerpo} />
+          <aside class="note">
+            <p>
+              Este artículo es divulgativo y no sustituye la valoración de tu pediatra. Ante cualquier duda sobre tu peque,
+              consulta. Si es una emergencia, llama al 112.
+            </p>
+          </aside>
+          <footer class="article-foot">
+            <a class="back-link" href="/blog">Volver al blog</a>
+            {articulo.enlaceInstagram && (
+              <a class="btn btn--ghost" href={articulo.enlaceInstagram} target="_blank" rel="noopener noreferrer">
+                <Icon name="instagram" /> Ver en Instagram<span class="sr-only"> (se abre en otra pestaña)</span>
+              </a>
+            )}
+          </footer>
+        </div>
+        {indice.length > 2 && (
+          <nav class="toc" aria-label="En este artículo">
+            <p>En este artículo</p>
+            <ol>{indice.map((item) => <li><a href={`#${item.id}`} set:html={item.html} /></li>)}</ol>
+          </nav>
+        )}
+      </div>
+    </div>
+  </article>
+  {relacionados.length > 0 && (
+    <section class="section section--shell related">
+      <div class="container">
+        <div class="section-head">
+          <h2 class="underline">Sigue leyendo</h2>
+          <a class="link-arrow" href={contacto.instagram ?? site.instagram} target="_blank" rel="noopener noreferrer">Más en Instagram</a>
+        </div>
+        <ul class="card-grid">{relacionados.map((a) => <li><PostCard articulo={a} /></li>)}</ul>
+      </div>
+    </section>
+  )}
+</Base>

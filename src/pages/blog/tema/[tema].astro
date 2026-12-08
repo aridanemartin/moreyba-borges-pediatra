@@ -1,0 +1,22 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { categorias } from '../../../data/site';
+import { getArticulos } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const articulos = await getArticulos();
+  return categorias
+    .filter((c) => articulos.some((a) => a.categoria === c.value))
+    .map((c) => ({ params: { tema: c.value }, props: { titulo: c.title, articulos } }));
+}
+
+const { tema } = Astro.params;
+const { titulo, articulos } = Astro.props;
+---
+<BlogIndex
+  articulos={articulos.filter((a) => a.categoria === tema)}
+  todos={articulos}
+  activo={tema}
+  titulo={titulo}
+  intro={`Artículos sobre ${titulo.toLowerCase()}.`}
+/>

@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+import { imageUrl } from '../lib/content';
+import { formatWeekday, whatsappUrl } from '../lib/format';
+import type { Contacto, Taller } from '../lib/types';
+
+const { taller, contacto } = Astro.props as { taller: Taller; contacto: Contacto };
+const abierto = taller.estado === 'abierto';
+const reserva =
+  taller.enlaceReserva ??
+  whatsappUrl(contacto.whatsapp, `Hola, quiero reservar plaza en el ${taller.titulo.toLowerCase()} del ${formatWeekday(taller.fecha)}.`);
+---
+<article class="workshop-banner">
+  {taller.foto && <img src={imageUrl(taller.foto, 900, 900)} alt={taller.foto.alt} width="900" height="900" loading="lazy" />}
+  <div class="workshop-body">
+    <p class="kicker">Próximo taller</p>
+    <h2>{taller.gancho ?? taller.titulo}</h2>
+    <p>{taller.resumen}</p>
+    <dl class="workshop-facts">
+      <div><dt>Cuándo</dt><dd>{formatWeekday(taller.fecha)}{taller.horario && ` · ${taller.horario}`}</dd></div>
+      {taller.precio && <div><dt>Precio</dt><dd>{taller.precio}</dd></div>}
+      {taller.lugar && <div><dt>Dónde</dt><dd>{taller.lugar}</dd></div>}
+      <div><dt>Plazas</dt><dd><span class:list={['status', `status--${taller.estado}`]}>{abierto ? 'Abiertas' : 'Completo'}</span></dd></div>
+    </dl>
+    <div class="btn-row">
+      {abierto && reserva && (
+        <a class="btn btn--light" href={reserva} target="_blank" rel="noopener noreferrer">
+          <Icon name="whatsapp" /> Reservar plaza<span class="sr-only"> (se abre WhatsApp)</span>
+        </a>
+      )}
+      <a class="btn btn--on-dark" href={`/talleres/${taller.slug}`}>Ver el programa</a>
+    </div>
+  </div>
+</article>

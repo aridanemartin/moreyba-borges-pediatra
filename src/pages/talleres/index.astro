@@ -1,0 +1,59 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Pills from '../../components/Pills.astro';
+import WorkshopBanner from '../../components/WorkshopBanner.astro';
+import { getContacto, getTalleres, imageUrl } from '../../lib/content';
+import { formatDate } from '../../lib/format';
+
+const [talleres, contacto] = await Promise.all([getTalleres(), getContacto()]);
+const hoy = new Date().toISOString().slice(0, 10);
+const proximos = talleres.filter((t) => t.estado !== 'celebrado' && t.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+const pasados = talleres.filter((t) => !proximos.includes(t));
+---
+<Base
+  title="Talleres para familias"
+  description="Talleres prácticos de primeros auxilios para bebés y niños en Las Palmas de Gran Canaria, con la pediatra neonatóloga Moreyba Borges."
+>
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Talleres' }]} />
+      <Pills />
+      <h1 class="underline">Talleres para familias</h1>
+      <p class="lead">
+        Práctica real, en grupos pequeños, para que sepas reaccionar con seguridad si tu bebé se atraganta o pierde el
+        conocimiento.
+      </p>
+    </div>
+  </header>
+  <section class="section section--tight">
+    <div class="container stack">
+      {proximos.length > 0 ? (
+        proximos.map((taller) => <WorkshopBanner taller={taller} contacto={contacto} />)
+      ) : (
+        <p>Ahora mismo no hay fechas abiertas. Sígueme en Instagram para enterarte de la próxima edición.</p>
+      )}
+    </div>
+  </section>
+  {pasados.length > 0 && (
+    <section class="section section--shell">
+      <div class="container">
+        <h2 class="underline">Ediciones anteriores</h2>
+        <ul class="card-grid">
+          {pasados.map((t) => (
+            <li>
+              <article class="post-card">
+                {t.foto && <div class="post-card-media"><img src={imageUrl(t.foto, 640, 640)} alt="" loading="lazy" /></div>}
+                <div class="post-card-body">
+                  <p class="meta"><time datetime={t.fecha}>{formatDate(t.fecha)}</time></p>
+                  <h3><a href={`/talleres/${t.slug}`}>{t.titulo}</a></h3>
+                  <p>{t.resumen}</p>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+</Base>

@@ -1,0 +1,33 @@
+---
+import { imageSrcset, imageUrl } from '../lib/content';
+import { formatDate } from '../lib/format';
+import { nombreCategoria } from '../data/site';
+import type { Articulo } from '../lib/types';
+
+const { articulo, headingLevel = 'h3' } = Astro.props as { articulo: Articulo; headingLevel?: 'h2' | 'h3' };
+const Heading = headingLevel;
+---
+<article class="post-card">
+  {articulo.portada && (
+    <div class="post-card-media">
+      <img
+        src={imageUrl(articulo.portada, 640, 640)}
+        srcset={imageSrcset(articulo.portada, [400, 640, 900], 1)}
+        sizes="(max-width: 40rem) 100vw, 24rem"
+        alt=""
+        width="640"
+        height="640"
+        loading="lazy"
+        decoding="async"
+      />
+    </div>
+  )}
+  <div class="post-card-body">
+    <p class="meta">
+      <span class="tag">{nombreCategoria(articulo.categoria)}</span>
+      <time datetime={articulo.fecha}>{formatDate(articulo.fecha)}</time>
+    </p>
+    <Heading><a href={`/blog/${articulo.slug}`}>{articulo.titulo}</a></Heading>
+    <p>{articulo.resumen}</p>
+  </div>
+</article>

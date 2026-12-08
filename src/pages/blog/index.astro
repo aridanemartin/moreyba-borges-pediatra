@@ -1,0 +1,12 @@
+---
+import BlogIndex from '../../components/BlogIndex.astro';
+import { getArticulos } from '../../lib/content';
+
+const articulos = await getArticulos();
+---
+<BlogIndex
+  articulos={articulos}
+  todos={articulos}
+  titulo="Blog"
+  intro="Consejos claros y basados en la evidencia sobre el recién nacido, la lactancia, la salud infantil y los primeros auxilios. Y las novedades de mis talleres."
+/>

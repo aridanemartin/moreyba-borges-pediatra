@@ -1,0 +1,40 @@
+---
+import Legal from '../layouts/Legal.astro';
+import Dato from '../components/Dato.astro';
+import { getContacto, getLegal } from '../lib/content';
+
+const [legal, contacto] = await Promise.all([getLegal(), getContacto()]);
+---
+<Legal title="Política de privacidad" description="Cómo se tratan los datos personales en esta web." updated="8 de diciembre de 2026">
+  <h2>Responsable</h2>
+  <p>
+    <Dato valor={legal.titular} />, con NIF <Dato valor={legal.nif} /> y domicilio en <Dato valor={legal.domicilio} />.
+    Correo de contacto: <Dato valor={legal.email ?? contacto.email} />.
+  </p>
+  <h2>Qué datos se recogen</h2>
+  <p>
+    Esta web <strong>no tiene formularios, no pide datos y no usa herramientas de analítica ni de publicidad</strong>.
+    Navegar por ella no exige facilitar ningún dato personal.
+  </p>
+  <p>
+    Si decides escribir por WhatsApp o Instagram, lo haces a través de esas aplicaciones (de Meta Platforms) y con sus
+    propias condiciones. Los datos que compartas en esa conversación (nombre, teléfono y el contenido del mensaje, que
+    puede incluir información de salud de tu peque) se usarán solo para responderte y, en su caso, gestionar tu cita, con
+    base en tu consentimiento y en las medidas previas a la relación asistencial (art. 6.1.a y b y art. 9.2.a y h del RGPD).
+    No se ceden a terceros salvo obligación legal.
+  </p>
+  <h2>Proveedores técnicos</h2>
+  <ul>
+    <li><strong>Vercel Inc.</strong> aloja la web. Como cualquier servidor, registra datos técnicos de conexión (como la dirección IP) por seguridad. Vercel está adherida al Marco de Privacidad de Datos UE-EE. UU.</li>
+    <li><strong>Sanity AS</strong> guarda los textos e imágenes de la web. No recibe datos de quienes visitan la web.</li>
+  </ul>
+  <p>Las tipografías se sirven desde el propio dominio, sin conexiones a servicios de terceros.</p>
+  <h2>Tus derechos</h2>
+  <p>
+    Puedes ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a
+    <Dato valor={legal.email ?? contacto.email} />. Si consideras que no se han atendido correctamente, puedes reclamar
+    ante la Agencia Española de Protección de Datos (<a href="https://www.aepd.es" target="_blank" rel="noopener noreferrer">aepd.es</a>).
+  </p>
+  <h2>Conservación</h2>
+  <p>Los mensajes se conservan mientras sea necesario para atender tu consulta y, si se convierte en una relación asistencial, durante los plazos que fija la normativa sanitaria.</p>
+</Legal>

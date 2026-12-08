@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import RichText from '../components/RichText.astro';
+import { getContacto, getPerfil, imageSrcset, imageUrl } from '../lib/content';
+import { whatsappUrl } from '../lib/format';
+import { physicianLd } from '../lib/seo';
+
+const [perfil, contacto] = await Promise.all([getPerfil(), getContacto()]);
+const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+---
+<Base
+  title="Sobre mí"
+  description={`${perfil.nombre}, ${perfil.profesion.toLowerCase()} en Las Palmas de Gran Canaria. ${perfil.intro}`}
+  jsonLd={physicianLd(perfil, contacto, Astro.site!, perfil.foto && imageUrl(perfil.foto, 800))}
+>
+  <header class="page-head">
+    <div class="container">
+      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Sobre mí' }]} />
+      <p class="kicker">{perfil.profesion}</p>
+      <h1 class="underline">Hola, soy {perfil.nombre}</h1>
+    </div>
+  </header>
+  <section class="section section--tight">
+    <div class="container about-grid">
+      {perfil.foto && (
+        <figure class="about-photo">
+          <img
+            src={imageUrl(perfil.foto, 720, 900)}
+            srcset={imageSrcset(perfil.foto, [400, 720, 1000], 1.25)}
+            sizes="(max-width: 62rem) 100vw, 26rem"
+            alt={perfil.foto.alt}
+            width="720"
+            height="900"
+          />
+        </figure>
+      )}
+      <div>
+        <RichText bloques={perfil.bio} />
+        {perfil.credenciales.length > 0 && (
+          <>
+            <h2 class="underline spaced">Formación y experiencia</h2>
+            <ul class="credentials">{perfil.credenciales.map((c) => <li>{c}</li>)}</ul>
+          </>
+        )}
+        <div class="btn-row spaced">
+          <a class="btn" href="/blog">Leer el blog</a>
+          {wa && <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> Pedir cita</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>

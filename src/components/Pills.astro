@@ -1,0 +1,5 @@
+---
+// Las tres píldoras apiladas que Moreyba usa en sus carruseles.
+const { class: className } = Astro.props as { class?: string };
+---
+<span class:list={['pills', className]} aria-hidden="true"><span></span><span></span><span></span></span>

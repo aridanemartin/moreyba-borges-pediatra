@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Pills from '../components/Pills.astro';
+import PostCard from '../components/PostCard.astro';
+import WorkshopBanner from '../components/WorkshopBanner.astro';
+import { getArticulos, getContacto, getPerfil, getProximoTaller, imageSrcset, imageUrl } from '../lib/content';
+import { whatsappUrl } from '../lib/format';
+import { physicianLd } from '../lib/seo';
+import { textoDeBloque } from '../lib/portable';
+import { site } from '../data/site';
+
+const [perfil, contacto, articulos, taller] = await Promise.all([getPerfil(), getContacto(), getArticulos(), getProximoTaller()]);
+
+// Primero los destacados, después el resto por fecha.
+const recientes = [...articulos.filter((a) => a.destacado), ...articulos.filter((a) => !a.destacado)].slice(0, 6);
+const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+const instagram = contacto.instagram ?? site.instagram;
+// Primer párrafo de «Sobre mí» como presentación en la portada.
+const bioIntro = textoDeBloque(perfil.bio.find((b) => b._type === 'block' && (!b.style || b.style === 'normal')) ?? { _type: 'block' });
+
+// Resalta en cursiva la última parte de la frase principal («…, desde el primer día»).
+const [antes, despues] = perfil.titular.includes(',') ? perfil.titular.split(/,(.+)/) : [perfil.titular, ''];
+---
+<Base
+  description={site.description}
+  jsonLd={physicianLd(perfil, contacto, Astro.site!, perfil.foto && imageUrl(perfil.foto, 800))}
+>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="kicker">{perfil.profesion} · Gran Canaria</p>
+        <h1>{antes}{despues && <>, <em>{despues.trim()}</em></>}</h1>
+        <p class="lead">{perfil.intro}</p>
+        <div class="btn-row">
+          <a class="btn" href="/blog">Leer consejos <Icon name="arrow" /></a>
+          {wa && (
+            <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer">
+              <Icon name="whatsapp" /> Pedir cita<span class="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
+            </a>
+          )}
+        </div>
+        {perfil.temas.length > 0 && (
+          <ul class="chips" aria-label="Temas de los que hablo">
+            {perfil.temas.map((tema) => <li>{tema}</li>)}
+          </ul>
+        )}
+      </div>
+      {perfil.foto && (
+        <figure class="portrait">
+          <img
+            src={imageUrl(perfil.foto, 720, 900)}
+            srcset={imageSrcset(perfil.foto, [400, 720, 1000], 1.25)}
+            sizes="(max-width: 62rem) 22rem, 27rem"
+            alt={perfil.foto.alt}
+            width="720"
+            height="900"
+            fetchpriority="high"
+          />
+          {perfil.datoCifra && (
+            <figcaption class="portrait-badge"><strong>{perfil.datoCifra}</strong> {perfil.datoTexto}</figcaption>
+          )}
+        </figure>
+      )}
+    </div>
+  </section>
+
+  {taller && (
+    <section class="section section--shell" aria-label="Próximo taller">
+      <div class="container">
+        <WorkshopBanner taller={taller} contacto={contacto} />
+      </div>
+    </section>
+  )}
+
+  {recientes.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="underline">Consejos para el día a día</h2>
+            <p>Lo que me preguntan en consulta, explicado con palabras sencillas y sin alarmismos.</p>
+          </div>
+          <a class="link-arrow" href="/blog">Ver todo el blog</a>
+        </div>
+        <ul class="card-grid">
+          {recientes.map((articulo) => <li><PostCard articulo={articulo} /></li>)}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--shell">
+    <div class="container about-grid">
+      <div>
+        <Pills />
+        <h2 class="underline spaced-s">Hola, soy {perfil.nombre.split(' ')[0]}</h2>
+      </div>
+      <div>
+        {bioIntro && <p class="lead">{bioIntro}</p>}
+        {perfil.credenciales.length > 0 && (
+          <ul class="credentials">{perfil.credenciales.slice(0, 4).map((c) => <li>{c}</li>)}</ul>
+        )}
+        <p class="spaced-s"><a class="link-arrow" href="/sobre-mi">Conóceme</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="closing">
+        <h2>Cuéntame qué te preocupa</h2>
+        <p>Aquí no hay preguntas tontas. Escríbeme y, si quieres, lo vemos juntos en consulta.</p>
+        <div class="btn-row">
+          {wa && (
+            <a class="btn" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> Escribir por WhatsApp</a>
+          )}
+          <a class="btn btn--ghost" href={instagram} target="_blank" rel="noopener noreferrer"><Icon name="instagram" /> Seguir en Instagram</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
