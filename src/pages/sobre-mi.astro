@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
 import RichText from '../components/RichText.astro';
 import { getContacto, getPerfil, imageSrcset, imageUrl } from '../lib/content';
 import { citaUrl } from '../lib/format';
@@ -21,7 +20,6 @@ const cita = citaUrl(contacto, 'Hola, me gustaría pedir información sobre una 
 >
   <header class="page-head">
     <div class="container">
-      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Sobre mí' }]} />
       <p class="kicker">{perfil.profesion}</p>
       <h1 class="underline">Hola, soy {perfil.nombre}</h1>
       {(perfil.nombreCompleto || perfil.especialidad) && (

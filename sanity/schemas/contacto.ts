@@ -44,6 +44,12 @@ export const contacto = defineType({
       validation: (r) => r.uri({scheme: ['https']}),
     }),
     defineField({
+      name: 'foto',
+      title: 'Foto de la página de contacto (opcional)',
+      type: 'foto',
+      description: 'Se ve junto al título «Hablemos». Mejor una foto cuadrada; en el móvil se recorta en horizontal.',
+    }),
+    defineField({
       name: 'instagram',
       title: 'Instagram',
       type: 'url',

@@ -1,13 +1,11 @@
 ---
 import Base from './Base.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
 
 const { title, description, updated } = Astro.props as { title: string; description: string; updated: string };
 ---
 <Base title={title} description={description}>
   <header class="page-head">
     <div class="narrow">
-      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: title }]} />
       <h1 class="underline">{title}</h1>
       <p class="meta">Última actualización: {updated}</p>
     </div>

@@ -1,8 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
-import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
-import { getContacto, splitLines } from '../lib/content';
+import { getContacto, imageSrcset, imageUrl, splitLines } from '../lib/content';
 import { whatsappUrl } from '../lib/format';
 import { site } from '../data/site';
 
@@ -12,10 +11,22 @@ const instagram = contacto.instagram ?? site.instagram;
 ---
 <Base title="Contacto y consulta" description="Pide cita con la pediatra Moreyba Borges en Las Palmas de Gran Canaria por WhatsApp o escríbele por correo o Instagram.">
   <header class="page-head">
-    <div class="container">
-      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
-      <h1 class="underline">Hablemos</h1>
-      <p class="lead">Cuéntame qué te preocupa o qué te gustaría que explicara. Aquí no hay preguntas tontas.</p>
+    <div class:list={['container', { 'page-head-grid': contacto.foto }]}>
+      <div>
+        <h1 class="underline">Hablemos</h1>
+        <p class="lead">Cuéntame qué te preocupa o qué te gustaría que explicara. Aquí no hay preguntas tontas.</p>
+      </div>
+      {contacto.foto && (
+        <img
+          class="page-head-photo"
+          src={imageUrl(contacto.foto, 720, 720)}
+          srcset={imageSrcset(contacto.foto, [400, 720, 1000], 1)}
+          sizes="(max-width: 62rem) 100vw, 26rem"
+          width="720"
+          height="720"
+          alt={contacto.foto.alt}
+        />
+      )}
     </div>
   </header>
   <section class="section section--tight">
@@ -39,11 +50,6 @@ const instagram = contacto.instagram ?? site.instagram;
         <p>Allí comparto consejos cada semana. Escríbeme por mensaje directo con tus dudas o con los temas que te gustaría que tratara.</p>
         <a class="btn btn--ghost" href={instagram} target="_blank" rel="noopener noreferrer"><Icon name="instagram" /> @moreybaborgespediatra</a>
       </article>
-    </div>
-    <div class="container">
-      <aside class="note">
-        <p><strong>¿Es urgente?</strong> Si tu peque tiene dificultad para respirar, está muy decaído, tiene una convulsión o te preocupa mucho su estado, no esperes a una respuesta: llama al 112 o acude a urgencias.</p>
-      </aside>
     </div>
   </section>
 </Base>

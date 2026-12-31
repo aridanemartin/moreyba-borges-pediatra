@@ -85,6 +85,7 @@ export type Contacto = {
   mapa?: string;
   reserva?: string;
   instagram?: string;
+  foto?: Foto;
 };
 
 export type Legal = {

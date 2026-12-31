@@ -125,7 +125,7 @@ export const getContacto = async () =>
   limpiar(
     (await fetchSanity<Contacto | null>(
       'los datos de contacto',
-      `*[_id == "contacto"][0]{ whatsapp, telefono, email, centro, direccion, horario, mapa, reserva, instagram }`,
+      `*[_id == "contacto"][0]{ whatsapp, telefono, email, centro, direccion, horario, mapa, reserva, instagram, "foto": ${photo('foto')} }`,
     )) ?? {},
   );
 

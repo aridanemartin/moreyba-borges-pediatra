@@ -1,6 +1,5 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import Icon from '../../components/Icon.astro';
 import RichText from '../../components/RichText.astro';
 import { getContacto, getTalleres, imageUrl } from '../../lib/content';
@@ -38,7 +37,6 @@ const jsonLd = {
 <Base title={taller.titulo} description={taller.resumen} image={taller.imagenCompartir} jsonLd={jsonLd}>
   <header class="page-head">
     <div class="container">
-      <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { href: '/talleres', label: 'Talleres' }, { label: taller.titulo }]} />
       <p><span class:list={['status', `status--${taller.estado}`]}>{estado}</span></p>
       <h1 class="underline">{taller.titulo}</h1>
       {taller.gancho && <p class="lead"><strong>{taller.gancho}</strong> {taller.resumen}</p>}

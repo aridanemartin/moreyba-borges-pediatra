@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Breadcrumbs from './Breadcrumbs.astro';
 import PostCard from './PostCard.astro';
 import { categorias } from '../data/site';
 import type { Articulo } from '../lib/types';
@@ -19,7 +18,6 @@ const temas = categorias.filter((c) => todos.some((a) => a.categoria === c.value
 <Base title={titulo} description={intro}>
   <header class="page-head">
     <div class="container">
-      <Breadcrumbs items={activo ? [{ href: '/', label: 'Inicio' }, { href: '/blog', label: 'Blog' }, { label: titulo }] : [{ href: '/', label: 'Inicio' }, { label: 'Blog' }]} />
       <h1 class="underline">{titulo}</h1>
       <p class="lead">{intro}</p>
     </div>
