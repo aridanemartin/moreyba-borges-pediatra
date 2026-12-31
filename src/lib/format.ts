@@ -29,3 +29,9 @@ export function whatsappUrl(telefono?: string, mensaje?: string): string | undef
   if (!numero) return undefined;
   return `https://wa.me/${numero}${mensaje ? `?text=${encodeURIComponent(mensaje)}` : ''}`;
 }
+
+/** Enlace de «Pedir cita»: la página de reserva del panel o, si no la hay, WhatsApp. */
+export function citaUrl(contacto: { whatsapp?: string; reserva?: string }, mensaje?: string): string | undefined {
+  const reserva = contacto.reserva?.trim();
+  return reserva || whatsappUrl(contacto.whatsapp, mensaje);
+}

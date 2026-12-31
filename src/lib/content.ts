@@ -105,11 +105,16 @@ export async function getPerfil(): Promise<Perfil> {
   const perfil = await fetchSanity<Perfil | null>(
     'el perfil',
     `*[_id == "perfil"][0]{
-      nombre, profesion, titular, intro, datoCifra, datoTexto,
+      nombre, profesion, titular, intro, datoCifra, datoTexto, nombreCompleto, especialidad,
+      "areas": coalesce(areas[]{titulo, texto}, []),
+      "centros": coalesce(centros[]{nombre, detalle}, []),
       "foto": ${photo('foto')},
+      "fotoBienvenida": ${photo('fotoBienvenida')},
+      "fotosSobreMi": coalesce(fotosSobreMi[defined(imagen.asset)]${PHOTO}, []),
       "temas": coalesce(temas, []),
       "credenciales": coalesce(credenciales, []),
-      "bio": ${BODY('bio')}
+      "bio": ${BODY('bio')},
+      "bienvenida": ${BODY('bienvenida')}
     }`,
   );
   if (!perfil) throw new Error('Falta la ficha «Sobre mí y portada» en el panel de Sanity.');

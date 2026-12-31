@@ -12,7 +12,7 @@ talleres, textos de portada, foto, contacto y datos legales) se edita desde el p
 | ------------- | -------------------------------------------------------------------------- |
 | Astro 7       | Salida estática. El contenido se lee de Sanity al compilar.                |
 | Sanity Studio | `@sanity/astro`, panel en `/admin`. Proyecto `v4d6mh6d`, dataset `production` (público). |
-| Estilos       | CSS propio (`src/styles/global.css`). Paleta de sus carruseles: crema, rosa empolvado y salvia. |
+| Estilos       | CSS propio (`src/styles/global.css`). Paleta creada en Adobe Color con los colores del logo: azul, turquesa y rosa de acento. |
 | Tipografías   | Fraunces y Nunito, servidas desde el propio dominio (`@fontsource`). Sin Google Fonts. |
 | Analítica     | Ninguna. Sin cookies en la parte pública, por eso no hay banner.           |
 
@@ -54,7 +54,8 @@ El menú del panel sigue el orden de la web:
    en `/talleres`; el resto pasa a «Ediciones anteriores». Sin enlace de reserva propio, el botón abre WhatsApp con
    un mensaje ya escrito.
 3. **Sobre mí y portada** (`perfil`, ficha única).
-4. **Contacto y consulta** (`contacto`, ficha única).
+4. **Contacto y consulta** (`contacto`, ficha única). Si rellenas «Página para pedir cita», todos los botones
+   «Pedir cita» llevan ahí; si la dejas vacía, abren WhatsApp.
 5. **Datos legales** (`legal`, ficha única). Lo que falte aparece marcado como «pendiente» en el aviso legal y la
    privacidad.
 

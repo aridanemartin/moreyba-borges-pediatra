@@ -1,7 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
-import Pills from '../../components/Pills.astro';
 import WorkshopBanner from '../../components/WorkshopBanner.astro';
 import { getContacto, getTalleres, imageUrl } from '../../lib/content';
 import { formatDate } from '../../lib/format';
@@ -18,7 +17,6 @@ const pasados = talleres.filter((t) => !proximos.includes(t));
   <header class="page-head">
     <div class="container">
       <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Talleres' }]} />
-      <Pills />
       <h1 class="underline">Talleres para familias</h1>
       <p class="lead">
         Práctica real, en grupos pequeños, para que sepas reaccionar con seguridad si tu bebé se atraganta o pierde el

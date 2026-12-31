@@ -61,11 +61,18 @@ export type Perfil = {
   titular: string;
   intro: string;
   foto?: Foto;
+  fotoBienvenida?: Foto;
+  fotosSobreMi: Foto[];
   datoCifra?: string;
   datoTexto?: string;
   temas: string[];
   credenciales: string[];
+  nombreCompleto?: string;
+  especialidad?: string;
+  areas: { titulo: string; texto: string }[];
+  centros: { nombre: string; detalle?: string }[];
   bio: Bloque[];
+  bienvenida: Bloque[];
 };
 
 export type Contacto = {

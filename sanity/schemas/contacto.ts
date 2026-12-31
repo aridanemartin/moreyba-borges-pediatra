@@ -37,8 +37,10 @@ export const contacto = defineType({
     }),
     defineField({
       name: 'reserva',
-      title: 'Página para reservar cita (opcional)',
+      title: 'Página para pedir cita (opcional)',
       type: 'url',
+      description:
+        'Si la cita se pide en otra web (Doctoralia, la web del centro…), pega aquí la dirección. Los botones «Pedir cita» llevarán a ella; si la dejas vacía, abrirán WhatsApp.',
       validation: (r) => r.uri({scheme: ['https']}),
     }),
     defineField({

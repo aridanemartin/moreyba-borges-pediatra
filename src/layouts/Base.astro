@@ -3,11 +3,9 @@ import '@fontsource-variable/fraunces/full.css';
 import '@fontsource-variable/fraunces/full-italic.css';
 import '@fontsource-variable/nunito';
 import '../styles/global.css';
-import Icon from '../components/Icon.astro';
-import Pills from '../components/Pills.astro';
 import { developer, nav, site } from '../data/site';
 import { getContacto, getPerfil } from '../lib/content';
-import { whatsappUrl } from '../lib/format';
+import { citaUrl, whatsappUrl } from '../lib/format';
 
 type Props = {
   title?: string;
@@ -29,6 +27,7 @@ const ogImage = image ?? new URL('/og-default.jpg', Astro.site).href;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const current = (href: string) => (href === '/' ? path === '/' : path === href || path.startsWith(href + '/'));
 const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+const cita = citaUrl(contacto, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
 const instagram = contacto.instagram ?? site.instagram;
 const year = new Date().getFullYear();
 const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
@@ -42,8 +41,8 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
-    <meta name="theme-color" content="#fbf7f3" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#f8fbfd" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={fullTitle} />
@@ -63,7 +62,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <header class="site-header">
       <div class="container header-row">
         <a class="brand" href="/" aria-label={`${perfil.nombre}, ${perfil.profesion}. Ir al inicio`}>
-          <Pills />
+          <img class="brand-logo" src="/logo.webp" alt="" width="640" height="412" />
           <span class="brand-text">
             <strong>{site.name}</strong>
             <small>{site.role}</small>
@@ -81,9 +80,9 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             ))}
           </ul>
           <div class="menu-contact" style={`--i:${nav.length}`}>
-            {wa && (
-              <a class="btn btn--light" href={wa} target="_blank" rel="noopener noreferrer">
-                <Icon name="whatsapp" /> Pedir cita por WhatsApp
+            {cita && (
+              <a class="btn btn--light" href={cita} target="_blank" rel="noopener noreferrer">
+                Pedir cita
               </a>
             )}
             <p>
@@ -113,6 +112,7 @@ const ld = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
             <h2>Contacto</h2>
             <ul>
               {wa && <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp {contacto.whatsapp}</a></li>}
+              {contacto.email && <li><a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>}
               {contacto.direccion && <li>{contacto.direccion}</li>}
               <li><a href={instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
             </ul>

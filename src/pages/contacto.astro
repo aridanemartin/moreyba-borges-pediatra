@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Icon from '../components/Icon.astro';
-import Pills from '../components/Pills.astro';
 import { getContacto, splitLines } from '../lib/content';
 import { whatsappUrl } from '../lib/format';
 import { site } from '../data/site';
@@ -11,11 +10,10 @@ const contacto = await getContacto();
 const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
 const instagram = contacto.instagram ?? site.instagram;
 ---
-<Base title="Contacto y consulta" description="Pide cita con la pediatra Moreyba Borges en Las Palmas de Gran Canaria por WhatsApp o escríbele por Instagram.">
+<Base title="Contacto y consulta" description="Pide cita con la pediatra Moreyba Borges en Las Palmas de Gran Canaria por WhatsApp o escríbele por correo o Instagram.">
   <header class="page-head">
     <div class="container">
       <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Contacto' }]} />
-      <Pills />
       <h1 class="underline">Hablemos</h1>
       <p class="lead">Cuéntame qué te preocupa o qué te gustaría que explicara. Aquí no hay preguntas tontas.</p>
     </div>
@@ -28,6 +26,7 @@ const instagram = contacto.instagram ?? site.instagram;
           {contacto.centro && <li><strong>{contacto.centro}</strong></li>}
           {contacto.direccion && <li>{contacto.direccion}</li>}
           {splitLines(contacto.horario).map((l) => <li>{l}</li>)}
+          {contacto.email && <li><a href={`mailto:${contacto.email}`}>{contacto.email}</a></li>}
         </ul>
         <div class="btn-row">
           {wa && <a class="btn" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> WhatsApp {contacto.whatsapp}</a>}

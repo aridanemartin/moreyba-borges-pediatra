@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { agruparCuerpo, anclaDe, bloqueAHtml, hrefSeguro, minutosDeLectura } from '../src/lib/portable';
+import { agruparCuerpo, anclaDe, bloqueAHtml, hrefSeguro, minutosDeLectura, partirBio, portadaDeBienvenida } from '../src/lib/portable';
 import type { Bloque, BloqueTexto } from '../src/lib/types';
 
 const block = (text: string, extra: Partial<BloqueTexto> = {}): BloqueTexto => ({
@@ -78,5 +78,40 @@ describe('utilidades', () => {
   it('calcula al menos un minuto de lectura', () => {
     expect(minutosDeLectura([block('hola')])).toBe(1);
     expect(minutosDeLectura([block(Array(600).fill('palabra').join(' '))])).toBe(3);
+  });
+});
+
+const textos = (bloques: Bloque[]) => bloques.map((b) => (b._type === 'block' ? b.children?.[0]?.text : 'foto'));
+
+describe('portadaDeBienvenida', () => {
+  it('toma el primer título y el primer párrafo', () => {
+    const bloques = [block('Uno'), block('Bienvenidos', { style: 'h2' }), block('Dos'), block('Cita', { style: 'blockquote' })];
+    expect(portadaDeBienvenida(bloques)).toEqual({ titulo: 'Bienvenidos', parrafo: 'Uno' });
+  });
+
+  it('escapa el HTML y no confunde listas con párrafos', () => {
+    const bloques = [block('<b>', { style: 'h2' }), block('Punto', { listItem: 'bullet' })];
+    expect(portadaDeBienvenida(bloques)).toEqual({ titulo: '&lt;b&gt;', parrafo: undefined });
+  });
+
+  it('sin bienvenida no devuelve nada', () => {
+    expect(portadaDeBienvenida([])).toEqual({ titulo: undefined, parrafo: undefined });
+  });
+});
+
+describe('partirBio', () => {
+  it('parte por el primer título y sube las citas a la historia', () => {
+    const { historia, formacion } = partirBio([
+      block('Uno'),
+      block('Investigación', { style: 'h2' }),
+      block('Dos'),
+      block('Cita', { style: 'blockquote' }),
+    ]);
+    expect(textos(historia)).toEqual(['Uno', 'Cita']);
+    expect(textos(formacion)).toEqual(['Investigación', 'Dos']);
+  });
+
+  it('sin títulos, todo es historia', () => {
+    expect(textos(partirBio([block('Uno'), block('Dos')]).historia)).toEqual(['Uno', 'Dos']);
   });
 });

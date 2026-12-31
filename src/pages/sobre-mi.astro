@@ -1,14 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
-import Icon from '../components/Icon.astro';
 import RichText from '../components/RichText.astro';
 import { getContacto, getPerfil, imageSrcset, imageUrl } from '../lib/content';
-import { whatsappUrl } from '../lib/format';
+import { citaUrl } from '../lib/format';
+import { partirBio } from '../lib/portable';
 import { physicianLd } from '../lib/seo';
 
 const [perfil, contacto] = await Promise.all([getPerfil(), getContacto()]);
-const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+// La foto de perfil y, debajo, hasta dos fotos extra.
+const fotos = [perfil.foto, ...perfil.fotosSobreMi].filter((f) => f !== undefined).slice(0, 3);
+const bio = partirBio(perfil.bio);
+const hayFormacion = perfil.areas.length > 0 || perfil.credenciales.length > 0 || bio.formacion.length > 0;
+const cita = citaUrl(contacto, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
 ---
 <Base
   title="Sobre mí"
@@ -20,35 +24,121 @@ const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información
       <Breadcrumbs items={[{ href: '/', label: 'Inicio' }, { label: 'Sobre mí' }]} />
       <p class="kicker">{perfil.profesion}</p>
       <h1 class="underline">Hola, soy {perfil.nombre}</h1>
+      {(perfil.nombreCompleto || perfil.especialidad) && (
+        <p class="lead about-name">
+          {perfil.nombreCompleto && <strong>Dra. {perfil.nombreCompleto}</strong>}
+          {perfil.nombreCompleto && perfil.especialidad && ' · '}
+          {perfil.especialidad}
+        </p>
+      )}
     </div>
   </header>
   <section class="section section--tight">
     <div class="container about-grid">
-      {perfil.foto && (
-        <figure class="about-photo">
-          <img
-            src={imageUrl(perfil.foto, 720, 900)}
-            srcset={imageSrcset(perfil.foto, [400, 720, 1000], 1.25)}
-            sizes="(max-width: 62rem) 100vw, 26rem"
-            alt={perfil.foto.alt}
-            width="720"
-            height="900"
-          />
-        </figure>
+      {fotos.length > 0 && (
+        <div class="about-photos">
+          {fotos.map((foto, i) => (
+            <img
+              src={i === 0 ? imageUrl(foto, 720, 900) : imageUrl(foto, 480, 480)}
+              srcset={i === 0 ? imageSrcset(foto, [400, 720, 1000], 1.25) : imageSrcset(foto, [240, 480, 720], 1)}
+              sizes={i === 0 ? '(max-width: 62rem) 100vw, 26rem' : '(max-width: 62rem) 50vw, 13rem'}
+              alt={foto.alt}
+              width={i === 0 ? 720 : 480}
+              height={i === 0 ? 900 : 480}
+              loading={i === 0 ? undefined : 'lazy'}
+              decoding="async"
+            />
+          ))}
+        </div>
       )}
-      <div>
-        <RichText bloques={perfil.bio} />
-        {perfil.credenciales.length > 0 && (
-          <>
-            <h2 class="underline spaced">Formación y experiencia</h2>
-            <ul class="credentials">{perfil.credenciales.map((c) => <li>{c}</li>)}</ul>
-          </>
+      <div class="about-tabs" data-tabs>
+        <div class="tab-list" role="tablist" aria-label="Sobre mí" hidden></div>
+        <section class="tab-panel" id="mi-historia" aria-labelledby="mi-historia-titulo">
+          <h2 class="tab-title underline" id="mi-historia-titulo">Mi historia</h2>
+          <RichText bloques={bio.historia} />
+        </section>
+        {hayFormacion && (
+          <section class="tab-panel" id="formacion" aria-labelledby="formacion-titulo">
+            <h2 class="tab-title underline" id="formacion-titulo">Formación</h2>
+            {perfil.areas.length > 0 ? (
+              <ul class="timeline">
+                {perfil.areas.map((a) => (
+                  <li>
+                    <h3>{a.titulo}</h3>
+                    <p>{a.texto}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              perfil.credenciales.length > 0 && <ul class="credentials">{perfil.credenciales.map((c) => <li>{c}</li>)}</ul>
+            )}
+            {bio.formacion.length > 0 && <RichText bloques={bio.formacion} />}
+          </section>
+        )}
+        {perfil.centros.length > 0 && (
+          <section class="tab-panel" id="donde-trabajo" aria-labelledby="donde-trabajo-titulo">
+            <h2 class="tab-title underline" id="donde-trabajo-titulo">Dónde trabajo</h2>
+            <ul class="credentials">
+              {perfil.centros.map((c) => (
+                <li>{c.nombre}{c.detalle && <span class="centro-detalle">{c.detalle}</span>}</li>
+              ))}
+            </ul>
+          </section>
         )}
         <div class="btn-row spaced">
           <a class="btn" href="/blog">Leer el blog</a>
-          {wa && <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> Pedir cita</a>}
+          {cita && <a class="btn btn--ghost" href={cita} target="_blank" rel="noopener noreferrer">Pedir cita</a>}
         </div>
       </div>
     </div>
   </section>
 </Base>
+
+<script>
+  // Pestañas accesibles (patrón WAI-ARIA). Sin JavaScript se ven todas las secciones seguidas.
+  for (const caja of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const lista = caja.querySelector<HTMLElement>('[role="tablist"]');
+    const paneles = [...caja.querySelectorAll<HTMLElement>('.tab-panel')];
+    if (!lista || paneles.length < 2) continue;
+
+    const pestañas = paneles.map((panel) => {
+      const titulo = panel.querySelector<HTMLElement>('.tab-title')!;
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.id = `${panel.id}-pestana`;
+      boton.setAttribute('role', 'tab');
+      boton.setAttribute('aria-controls', panel.id);
+      boton.textContent = titulo.textContent;
+      titulo.classList.add('sr-only');
+      panel.setAttribute('role', 'tabpanel');
+      panel.setAttribute('aria-labelledby', boton.id);
+      panel.tabIndex = 0;
+      lista.append(boton);
+      return boton;
+    });
+
+    const elegir = (i: number, foco = false) => {
+      pestañas.forEach((boton, j) => {
+        boton.setAttribute('aria-selected', String(i === j));
+        boton.tabIndex = i === j ? 0 : -1;
+        paneles[j].hidden = i !== j;
+      });
+      if (foco) pestañas[i].focus();
+    };
+
+    lista.addEventListener('click', (e) => {
+      const i = pestañas.indexOf((e.target as HTMLElement).closest('button')!);
+      if (i >= 0) elegir(i);
+    });
+    lista.addEventListener('keydown', (e) => {
+      const actual = pestañas.indexOf(document.activeElement as HTMLButtonElement);
+      const siguiente = { ArrowRight: actual + 1, ArrowLeft: actual - 1, Home: 0, End: pestañas.length - 1 }[e.key];
+      if (siguiente === undefined) return;
+      e.preventDefault();
+      elegir((siguiente + pestañas.length) % pestañas.length, true);
+    });
+
+    lista.hidden = false;
+    elegir(0);
+  }
+</script>

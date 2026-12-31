@@ -1,72 +1,76 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import Pills from '../components/Pills.astro';
 import PostCard from '../components/PostCard.astro';
 import WorkshopBanner from '../components/WorkshopBanner.astro';
 import { getArticulos, getContacto, getPerfil, getProximoTaller, imageSrcset, imageUrl } from '../lib/content';
-import { whatsappUrl } from '../lib/format';
+import { citaUrl, whatsappUrl } from '../lib/format';
 import { physicianLd } from '../lib/seo';
-import { textoDeBloque } from '../lib/portable';
+import { portadaDeBienvenida } from '../lib/portable';
 import { site } from '../data/site';
 
 const [perfil, contacto, articulos, taller] = await Promise.all([getPerfil(), getContacto(), getArticulos(), getProximoTaller()]);
 
 // Primero los destacados, después el resto por fecha.
-const recientes = [...articulos.filter((a) => a.destacado), ...articulos.filter((a) => !a.destacado)].slice(0, 6);
+const recientes = [...articulos.filter((a) => a.destacado), ...articulos.filter((a) => !a.destacado)].slice(0, 4);
 const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
+const cita = citaUrl(contacto, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
 const instagram = contacto.instagram ?? site.instagram;
-// Primer párrafo de «Sobre mí» como presentación en la portada.
-const bioIntro = textoDeBloque(perfil.bio.find((b) => b._type === 'block' && (!b.style || b.style === 'normal')) ?? { _type: 'block' });
-
-// Resalta en cursiva la última parte de la frase principal («…, desde el primer día»).
+// La portada abre con el título y el primer párrafo de la bienvenida. Si no hay
+// bienvenida, usa la frase principal (con su final en cursiva) y la presentación corta.
+const bienvenida = portadaDeBienvenida(perfil.bienvenida);
 const [antes, despues] = perfil.titular.includes(',') ? perfil.titular.split(/,(.+)/) : [perfil.titular, ''];
+const foto = perfil.fotoBienvenida ?? perfil.foto;
 ---
 <Base
   description={site.description}
   jsonLd={physicianLd(perfil, contacto, Astro.site!, perfil.foto && imageUrl(perfil.foto, 800))}
 >
-  <section class="hero">
-    <div class="container hero-grid">
-      <div>
+  <section class="hero" aria-label="Bienvenida">
+    <div class:list={['hero-band', { 'hero-band--foto': foto }]}>
+      {foto && (
+        <img
+          class="hero-photo"
+          src={imageUrl(foto, 1200)}
+          srcset={imageSrcset(foto, [480, 800, 1200, 1600])}
+          sizes="(max-width: 62rem) 100vw, 60vw"
+          alt={foto.alt}
+          width="1200"
+          height="800"
+          fetchpriority="high"
+        />
+      )}
+      <div class="container hero-copy">
         <p class="kicker">{perfil.profesion} · Gran Canaria</p>
-        <h1>{antes}{despues && <>, <em>{despues.trim()}</em></>}</h1>
-        <p class="lead">{perfil.intro}</p>
+        {bienvenida.titulo ? (
+          <h1 class="underline" set:html={bienvenida.titulo} />
+        ) : (
+          <h1 class="underline">{antes}{despues && <>, <em>{despues.trim()}</em></>}</h1>
+        )}
+        {bienvenida.parrafo ? <p class="lead" set:html={bienvenida.parrafo} /> : <p class="lead">{perfil.intro}</p>}
         <div class="btn-row">
-          <a class="btn" href="/blog">Leer consejos <Icon name="arrow" /></a>
-          {wa && (
-            <a class="btn btn--ghost" href={wa} target="_blank" rel="noopener noreferrer">
-              <Icon name="whatsapp" /> Pedir cita<span class="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
+          {cita && (
+            <a class="btn" href={cita} target="_blank" rel="noopener noreferrer">
+              Pedir cita<span class="sr-only"> (se abre en otra pestaña)</span>
             </a>
           )}
+          <a class:list={['btn', { 'btn--ghost': cita }]} href="/blog">Leer consejos <Icon name="arrow" /></a>
         </div>
-        {perfil.temas.length > 0 && (
-          <ul class="chips" aria-label="Temas de los que hablo">
-            {perfil.temas.map((tema) => <li>{tema}</li>)}
-          </ul>
-        )}
       </div>
-      {perfil.foto && (
-        <figure class="portrait">
-          <img
-            src={imageUrl(perfil.foto, 720, 900)}
-            srcset={imageSrcset(perfil.foto, [400, 720, 1000], 1.25)}
-            sizes="(max-width: 62rem) 22rem, 27rem"
-            alt={perfil.foto.alt}
-            width="720"
-            height="900"
-            fetchpriority="high"
-          />
-          {perfil.datoCifra && (
-            <figcaption class="portrait-badge"><strong>{perfil.datoCifra}</strong> {perfil.datoTexto}</figcaption>
-          )}
-        </figure>
-      )}
     </div>
+    {perfil.credenciales.length > 0 && (
+      <div class="hero-facts">
+        <div class="container">
+          <h2 class="sr-only">Formación y experiencia</h2>
+          <ul>{perfil.credenciales.slice(0, 3).map((c) => <li>{c}</li>)}</ul>
+          <a class="link-arrow" href="/sobre-mi">Conóceme y ver toda mi formación</a>
+        </div>
+      </div>
+    )}
   </section>
 
   {taller && (
-    <section class="section section--shell" aria-label="Próximo taller">
+    <section class="section" aria-label="Próximo taller">
       <div class="container">
         <WorkshopBanner taller={taller} contacto={contacto} />
       </div>
@@ -83,28 +87,12 @@ const [antes, despues] = perfil.titular.includes(',') ? perfil.titular.split(/,(
           </div>
           <a class="link-arrow" href="/blog">Ver todo el blog</a>
         </div>
-        <ul class="card-grid">
+        <ul class="card-grid card-grid--home">
           {recientes.map((articulo) => <li><PostCard articulo={articulo} /></li>)}
         </ul>
       </div>
     </section>
   )}
-
-  <section class="section section--shell">
-    <div class="container about-grid">
-      <div>
-        <Pills />
-        <h2 class="underline spaced-s">Hola, soy {perfil.nombre.split(' ')[0]}</h2>
-      </div>
-      <div>
-        {bioIntro && <p class="lead">{bioIntro}</p>}
-        {perfil.credenciales.length > 0 && (
-          <ul class="credentials">{perfil.credenciales.slice(0, 4).map((c) => <li>{c}</li>)}</ul>
-        )}
-        <p class="spaced-s"><a class="link-arrow" href="/sobre-mi">Conóceme</a></p>
-      </div>
-    </div>
-  </section>
 
   <section class="section">
     <div class="container">

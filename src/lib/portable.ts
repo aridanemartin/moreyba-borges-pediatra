@@ -87,3 +87,28 @@ export function minutosDeLectura(cuerpo: Bloque[]): number {
   const palabras = cuerpo.map(textoDeBloque).join(' ').split(/\s+/).filter(Boolean).length;
   return Math.max(1, Math.round(palabras / 200));
 }
+
+const esBloque = (bloque: Bloque, estilo: string) => bloque._type === 'block' && !bloque.listItem && (bloque.style ?? 'normal') === estilo;
+
+/**
+ * Lo que la portada toma de la bienvenida: su primer título (será el h1) y su
+ * primer párrafo, ya en HTML seguro. Si falta alguno, la portada usa el titular.
+ */
+export function portadaDeBienvenida(bloques: Bloque[]): { titulo?: string; parrafo?: string } {
+  const buscar = (estilo: string) => bloques.find((b): b is BloqueTexto => esBloque(b, estilo));
+  const titulo = buscar('h2') ?? buscar('h3');
+  const parrafo = buscar('normal');
+  return { titulo: titulo && bloqueAHtml(titulo), parrafo: parrafo && bloqueAHtml(parrafo) };
+}
+
+/**
+ * Parte el texto de «Sobre mí» por el primer título: lo de antes es «Mi historia»
+ * (con las frases destacadas de todo el texto) y lo de después va con la formación.
+ */
+export function partirBio(bloques: Bloque[]): { historia: Bloque[]; formacion: Bloque[] } {
+  const corte = bloques.findIndex((b) => esBloque(b, 'h2'));
+  if (corte < 0) return { historia: bloques, formacion: [] };
+  const despues = bloques.slice(corte);
+  const esCita = (b: Bloque) => esBloque(b, 'blockquote');
+  return { historia: [...bloques.slice(0, corte), ...despues.filter(esCita)], formacion: despues.filter((b) => !esCita(b)) };
+}
