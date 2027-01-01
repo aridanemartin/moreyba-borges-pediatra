@@ -1060,16 +1060,6 @@ html.menu-open {
   justify-content: center;
 }
 
-.closing-cita {
-  display: inline-block;
-  margin-top: 0.75rem;
-  padding-block: 0.6rem;
-  color: var(--action);
-  font-weight: 800;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-}
-
 /* Ventana de correo genérica con la conversación de ejemplo. */
 .mail {
   justify-self: center;

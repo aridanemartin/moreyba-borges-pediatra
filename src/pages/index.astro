@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import PostCard from '../components/PostCard.astro';
 import WorkshopBanner from '../components/WorkshopBanner.astro';
 import { getArticulos, getContacto, getPerfil, getProximoTaller, imageSrcset, imageUrl } from '../lib/content';
-import { citaUrl, whatsappUrl } from '../lib/format';
+import { citaUrl } from '../lib/format';
 import { physicianLd } from '../lib/seo';
 import { portadaDeBienvenida } from '../lib/portable';
 import { site } from '../data/site';
@@ -13,9 +13,8 @@ const [perfil, contacto, articulos, taller] = await Promise.all([getPerfil(), ge
 
 // Primero los destacados, después el resto por fecha.
 const recientes = [...articulos.filter((a) => a.destacado), ...articulos.filter((a) => !a.destacado)].slice(0, 4);
-const wa = whatsappUrl(contacto.whatsapp, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
 const cita = citaUrl(contacto, 'Hola, me gustaría pedir información sobre una consulta de pediatría.');
-const correo = contacto.email && `mailto:${contacto.email}?subject=${encodeURIComponent('Una duda para la consulta')}`;
+const correo = contacto.email && `mailto:${contacto.email}?subject=${encodeURIComponent('Quiero pedir cita')}`;
 // La portada abre con el título y el primer párrafo de la bienvenida. Si no hay
 // bienvenida, usa la frase principal (con su final en cursiva) y la presentación corta.
 const bienvenida = portadaDeBienvenida(perfil.bienvenida);
@@ -98,31 +97,30 @@ const foto = perfil.fotoBienvenida ?? perfil.foto;
     <div class="container">
       <div class="closing">
         <div class="closing-copy">
-          <h2>Cuéntame qué te preocupa</h2>
-          <p>Aquí no hay preguntas tontas. Escríbeme y, si quieres, lo vemos juntos en consulta.</p>
+          <h2>¿Quieres pedir cita?</h2>
+          <p>Escríbeme y buscamos juntos un hueco en consulta. Allí vemos con calma lo que te preocupa: aquí no hay preguntas tontas.</p>
           <div class="btn-row">
-            {correo && <a class="btn" href={correo}><Icon name="mail" /> Escribir un correo</a>}
-            {wa && (
-              <a class:list={['btn', { 'btn--ghost': correo }]} href={wa} target="_blank" rel="noopener noreferrer"><Icon name="whatsapp" /> WhatsApp</a>
+            {correo && <a class="btn" href={correo}><Icon name="mail" /> Contactar</a>}
+            {cita && (
+              <a class:list={['btn', { 'btn--ghost': correo }]} href={cita} target="_blank" rel="noopener noreferrer">
+                Pedir cita<span class="sr-only"> (se abre en otra pestaña)</span>
+              </a>
             )}
           </div>
-          {cita && (
-            <a class="closing-cita" href={cita} target="_blank" rel="noopener noreferrer">¿Prefieres venir a consulta? Pedir cita <span aria-hidden="true">→</span></a>
-          )}
         </div>
-        {/* Conversación de ejemplo: solo ilustra cómo es escribirle. */}
+        {/* Conversación de ejemplo: el correo sirve para pedir cita, no para consultas médicas. */}
         <div class="mail" aria-hidden="true">
           <div class="mail-bar"><i></i><i></i><i></i></div>
-          <p class="mail-subject">Duda sobre la caca de mi bebé</p>
+          <p class="mail-subject">Cita para mi bebé de 2 meses</p>
           <div class="mail-msg">
             <span class="mail-av">L</span>
             <div class="mail-from"><b>Laura</b><span>9:12</span></div>
-            <p>Hola, Moreyba. Mi bebé tiene 2 meses, toma pecho y hace días que casi no hace caca. Está tranquilo y come bien. ¿Debería preocuparme?</p>
+            <p>Hola, Moreyba. Me gustaría pedir cita para mi bebé, que tiene 2 meses. Lleva unos días haciendo poca caca y prefiero que lo veas. ¿Qué días tienes libres?</p>
           </div>
           <div class="mail-msg mail-msg--reply">
             <span class="mail-av">{perfil.foto ? <img src={imageUrl(perfil.foto, 96, 96)} alt="" width="48" height="48" loading="lazy" /> : 'MB'}</span>
             <div class="mail-from"><b>{perfil.nombre}</b><span>11:40</span></div>
-            <p>Hola, Laura. Con lactancia materna es frecuente y, si come bien y está tranquilo, suele ser normal. Si quieres, lo vemos en consulta y te quedas más tranquila.</p>
+            <p>Hola, Laura. Claro que sí. Te puedo ver el martes a las 17:30 o el jueves a las 10:00. Dime qué día te viene mejor y te lo dejo reservado.</p>
           </div>
         </div>
       </div>
